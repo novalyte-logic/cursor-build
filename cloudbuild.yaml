@@ -19,7 +19,7 @@ steps:
   # 4. Deploy using the Manifest
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: 'gcloud'
-    args: ['run', 'services', 'replace', 'cloudrun-deploy.yaml', '--region', 'us-central1']
+    args: ['run', 'services', 'replace', 'cloudrun-deploy.yaml', '--region', 'us-west1']
 
 images:
   - 'gcr.io/$PROJECT_ID/novalyte-app:$COMMIT_SHA'

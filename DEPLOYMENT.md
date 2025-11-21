@@ -11,7 +11,7 @@ This document provides complete instructions for deploying the Novalyte app to G
 
 ## Project Configuration
 - **Service Name**: `novalyte-app`
-- **Region**: `us-central1`
+- **Region**: `us-west1`
 - **Port**: `8080`
 - **Container Image**: `gcr.io/$PROJECT_ID/novalyte-app:$COMMIT_SHA`
 
@@ -51,7 +51,7 @@ docker push gcr.io/$PROJECT_ID/novalyte-app:latest
 gcloud run deploy novalyte-app \
   --image gcr.io/$PROJECT_ID/novalyte-app:latest \
   --platform managed \
-  --region us-central1 \
+  --region us-west1 \
   --allow-unauthenticated \
   --port 8080 \
   --memory 512Mi \
@@ -73,26 +73,26 @@ export IMAGE_TAG=latest
 sed "s|IMAGE_PLACEHOLDER|gcr.io/$PROJECT_ID/novalyte-app:$IMAGE_TAG|g" cloudrun.yaml > cloudrun-deploy.yaml
 
 # Deploy using the manifest
-gcloud run services replace cloudrun-deploy.yaml --region us-central1 --project $PROJECT_ID
+gcloud run services replace cloudrun-deploy.yaml --region us-west1 --project $PROJECT_ID
 ```
 
 ## Environment Variables
 
-If you need to set environment variables (e.g., `GEMINI_API_KEY`), add them during deployment:
+If you need to expose runtime configuration (API keys, feature flags, etc.), add them during deployment:
 
 ```bash
 gcloud run services update novalyte-app \
-  --set-env-vars GEMINI_API_KEY=your-api-key \
-  --region us-central1 \
+  --set-env-vars YOUR_ENV_KEY=your-value \
+  --region us-west1 \
   --project $PROJECT_ID
 ```
 
-Or add to `cloudrun.yaml`:
+Or add them to `cloudrun.yaml`:
 
 ```yaml
 env:
-  - name: GEMINI_API_KEY
-    value: "your-api-key"
+  - name: YOUR_ENV_KEY
+    value: "your-value"
   - name: PORT
     value: "8080"
 ```
@@ -104,7 +104,7 @@ env:
 ```bash
 # Get the service URL
 gcloud run services describe novalyte-app \
-  --region us-central1 \
+  --region us-west1 \
   --format 'value(status.url)' \
   --project $PROJECT_ID
 ```
@@ -117,7 +117,7 @@ gcloud run services describe novalyte-app \
    gcloud run domain-mappings create \
      --service novalyte-app \
      --domain app.novalyte.io \
-     --region us-central1 \
+     --region us-west1 \
      --project $PROJECT_ID
    ```
    
@@ -167,7 +167,7 @@ npm start
 
 ```bash
 gcloud run services logs read novalyte-app \
-  --region us-central1 \
+  --region us-west1 \
   --project $PROJECT_ID
 ```
 
@@ -175,7 +175,7 @@ gcloud run services logs read novalyte-app \
 
 ```bash
 gcloud run services describe novalyte-app \
-  --region us-central1 \
+  --region us-west1 \
   --project $PROJECT_ID
 ```
 
@@ -219,18 +219,18 @@ gcloud builds submit --config=cloudbuild.yaml
 # Or manually
 docker build -t gcr.io/$PROJECT_ID/novalyte-app:v2 .
 docker push gcr.io/$PROJECT_ID/novalyte-app:v2
-gcloud run services update novalyte-app --image gcr.io/$PROJECT_ID/novalyte-app:v2 --region us-central1
+gcloud run services update novalyte-app --image gcr.io/$PROJECT_ID/novalyte-app:v2 --region us-west1
 ```
 
 ### Rollback
 
 ```bash
 # List revisions
-gcloud run revisions list --service novalyte-app --region us-central1
+gcloud run revisions list --service novalyte-app --region us-west1
 
 # Rollback to previous revision
 gcloud run services update-traffic novalyte-app \
   --to-revisions PREVIOUS_REVISION=100 \
-  --region us-central1
+  --region us-west1
 ```
 

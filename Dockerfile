@@ -1,46 +1,34 @@
-# Multi-stage build for production
-FROM node:18-alpine AS builder
-
-# Set working directory
+FROM node:18-alpine AS deps
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Copy package files
-COPY package.json package-lock.json* ./
-
-# Install dependencies
-RUN npm ci --only=production=false
-
-# Copy source code
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Build the application
 RUN npm run build
 
-# Production stage
 FROM node:18-alpine AS runner
-
 WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=8080
 
-# Copy package.json to install serve
-COPY package.json ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+RUN apk add --no-cache curl
 
-# Install serve as production dependency
-RUN npm install --only=production && npm install -g serve
-
-# Copy built files from builder
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/server.js ./server.js
 
-# Expose port 8080 (Cloud Run requirement)
+RUN addgroup -S app && adduser -S app -G app \
+  && chown -R app:app /app
+USER app
+
 EXPOSE 8080
 
-# Set environment variable for port
-ENV PORT=8080
-ENV NODE_ENV=production
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl --fail --silent --show-error http://127.0.0.1:${PORT} || exit 1
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT:-8080}/ || exit 1
-
-# Start the server
-CMD ["sh", "-c", "serve -s dist -l ${PORT:-8080}"]
+CMD ["node", "server.js"]
 
