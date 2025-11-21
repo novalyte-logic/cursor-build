@@ -1,5 +1,0 @@
-{
-  "name": "app.novalyte",
-  "description": "A self-contained React application demonstrating a complex routing structure using HashRouter and placeholder components.",
-  "requestFramePermissions": []
-}
